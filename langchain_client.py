@@ -2,12 +2,12 @@ import asyncio
 
 from dotenv import load_dotenv
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langchain_openai import ChatOpenAI
-from langgraph.prebuilt import create_react_agent
+from langchain_groq import ChatGroq
+from langchain.agents import create_agent
 
 load_dotenv()
 
-llm = ChatOpenAI()
+llm = ChatGroq(model="openai/gpt-oss-20b")
 
 
 async def main():
@@ -15,9 +15,8 @@ async def main():
         {
             "math": {
                 "command": "python",
-                "args": [
-                    "/Users/edenmarco/GithubProjects/mcp-crash-course/servers/math_server.py"
-                ],
+                "args": ["servers/math_server.py"],
+                "transport": "stdio",
             },
             "weather": {
                 "url": "http://localhost:8000/sse",
@@ -26,11 +25,11 @@ async def main():
         }
     )
     tools = await client.get_tools()
-    agent = create_react_agent(llm, tools)
-    # result = await agent.ainvoke({"messages": "What is 2 + 2?"})
-    result = await agent.ainvoke(
-        {"messages": "What is the weather in San Francisco?"}
-    )
+    agent = create_agent(llm, tools)
+    result = await agent.ainvoke({"messages": "What is square of 2 ?"})
+    # result = await agent.ainvoke(
+    #     {"messages": "What is the weather in Mumbai? Provide me the exact temperarure"}
+    # )
 
     print(result["messages"][-1].content)
 
